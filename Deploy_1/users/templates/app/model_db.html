@@ -1,0 +1,213 @@
+{% block content %}
+<!-- air_quality_data.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Records Data</title>
+    <style>
+        /* General page styling */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        /* Container for centering */
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Table styling */
+        table {
+            width: 85%;
+            margin: 30px auto;
+            border-collapse: separate;
+            border-spacing: 0;
+            background-color: #ffffff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        table:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Caption styling */
+        caption {
+            font-size: 2em;
+            margin: 25px 0 15px;
+            font-weight: 700;
+            color: #2c3e50;
+            letter-spacing: 0.5px;
+            text-align: center;
+            padding: 10px;
+        }
+
+        /* Header row styling */
+        thead tr {
+            background: linear-gradient(135deg, #2c3e50 0%, #4a6491 100%);
+            color: white;
+        }
+
+        th {
+            padding: 20px 16px;
+            text-align: center;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            position: relative;
+        }
+
+        th:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 3px;
+            background-color: #3498db;
+        }
+
+        /* Table cell and row styling */
+        td {
+            padding: 18px 16px;
+            text-align: center;
+            border-bottom: 1px solid #e8e8e8;
+            color: #34495e;
+            font-weight: 500;
+        }
+
+        /* Alternate row background color */
+        tbody tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        tbody tr {
+            transition: background-color 0.2s ease;
+        }
+
+        tbody tr:hover {
+            background-color: #eef5ff;
+        }
+
+        /* Image cell styling */
+        .image-cell img {
+            max-width: 250px;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .image-cell img:hover {
+            transform: scale(1.03);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Decorative elements */
+        .decoration {
+            position: absolute;
+            z-index: -1;
+            opacity: 0.1;
+        }
+
+        .circle-1 {
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: #3498db;
+            top: -150px;
+            right: -150px;
+        }
+
+        .circle-2 {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: #2ecc71;
+            bottom: -100px;
+            left: -100px;
+        }
+
+        /* Responsive design for smaller screens */
+        @media (max-width: 992px) {
+            table {
+                width: 95%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            table {
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+            
+            caption {
+                font-size: 1.6em;
+            }
+            
+            th, td {
+                padding: 14px 12px;
+            }
+            
+            .image-cell img {
+                width: 200px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            caption {
+                font-size: 1.4em;
+            }
+            
+            th, td {
+                padding: 12px 8px;
+                font-size: 0.9em;
+            }
+            
+            .image-cell img {
+                width: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <table>
+            <caption>DATABASE</caption>
+            <thead>
+                <tr>
+                    <th scope="col">IMAGES</th>
+                    <th scope="col">LABEL</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for model in models %}
+                <tr>
+                    <td class="image-cell"><img src="{{ model.image.url}}" alt="Image" ></td>
+                    <td>{{ model.label }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="decoration circle-1"></div>
+    <div class="decoration circle-2"></div>
+</body>
+{% endblock content %}

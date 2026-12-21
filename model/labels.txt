@@ -1,0 +1,12 @@
+0 Anthracnose
+1 Apple_Scab
+2 Botrytis
+3 Brown_Rot
+4 Cedar_Apple_Rust
+5 Crown_Gall
+6 Downy_Mildew
+7 Fire_Blight
+8 Leaf_Spots
+9 Mosaic_Virus
+10 Powdery_Mildew
+11 Verticillium

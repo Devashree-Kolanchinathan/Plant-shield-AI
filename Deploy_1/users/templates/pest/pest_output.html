@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plant Pathogen Classification</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@3.2.0/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4e944f;
+            --secondary: #b4e197;
+            --accent: #83bd75;
+            --light: #f8f9fa;
+            --dark: #2c3e50;
+        }
+        
+        body {
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), 
+                        url('https://images.unsplash.com/photo-1506748686214-e9df14a9') no-repeat center center fixed;
+            background-size: cover;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--dark);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+        
+        .card-header {
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .card-header:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: var(--secondary);
+        }
+        
+        .card-content {
+            padding: 30px;
+        }
+        
+        .result-card {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .result-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .plant-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            margin: 20px 0;
+            border: 5px solid white;
+            transition: transform 0.3s ease;
+        }
+        
+        .plant-image:hover {
+            transform: scale(1.02);
+        }
+        
+        .info-card {
+            margin-bottom: 25px;
+            border-left: 5px solid var(--accent);
+            transition: all 0.3s ease;
+        }
+        
+        .info-card:hover {
+            border-left: 5px solid var(--primary);
+            transform: translateX(5px);
+        }
+        
+        .section-title {
+            display: flex;
+            align-items: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            background-color: rgba(180, 225, 151, 0.2);
+            border-radius: 8px;
+        }
+        
+        .section-title i {
+            margin-right: 10px;
+            font-size: 1.3rem;
+        }
+        
+        .section-content {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: var(--dark);
+            padding: 0 15px 15px;
+        }
+        
+        .attack-level {
+            display: inline-block;
+            padding: 8px 20px;
+            background: var(--secondary);
+            color: var(--dark);
+            border-radius: 50px;
+            font-weight: 600;
+            margin-top: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .action-btns {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            padding: 12px 25px;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .action-btn:hover {
+            background: #3d7a3e;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .action-btn i {
+            margin-right: 8px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .result-title {
+                font-size: 2rem;
+            }
+            
+            .action-btns {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .action-btn {
+                width: 80%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Result Card -->
+        <div class="card result-card">
+            <div class="card-header">
+                <h1 class="text-3xl font-bold">PLANT PATHOGEN CLASSIFICATION</h1>
+            </div>
+            <div class="card-content">
+                <h2 class="result-title">{{ predict | upper }}</h2>
+                
+                {% if obj %}
+                    <img src="{{ obj.image.url }}" alt="Plant Image" class="plant-image">
+                    
+                    <div class="action-btns">
+                        <a href="/" class="action-btn">
+                            <i class="fas fa-home"></i> Back to Home
+                        </a>
+                        <a href="{% url 'model1' %}" class="action-btn">
+                            <i class="fas fa-upload"></i> Analyze Another Image
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Information Cards -->
+        <div class="card">
+            <div class="card-content">
+                {% if predict == 'ants' %}
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-info-circle"></i> Description
+                    </h3>
+                    <p class="section-content">Ants are small social insects that form colonies. While some ants are harmless, others can damage crops by protecting aphids (which feed on plant sap) and disturbing soil around roots.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-bug"></i> Causes
+                    </h3>
+                    <p class="section-content">Ants are attracted to sugary plant secretions, honeydew from aphids, and moist soil. They often invade crops looking for food and shelter.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-shield-alt"></i> Prevention
+                    </h3>
+                    <p class="section-content">Keep the field clean, control aphid populations, and use physical barriers like sticky bands around stems to reduce ant movement.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-exclamation-triangle"></i> Precautions
+                    </h3>
+                    <p class="section-content">Inspect plants regularly for ant trails and aphid infestations. Avoid leaving organic waste that attracts ants near the crops.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-first-aid"></i> Treatment
+                    </h3>
+                    <p class="section-content">Use safe ant baits or natural repellents such as diatomaceous earth. Target the nests carefully to reduce colony size.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-heart"></i> Recovery
+                    </h3>
+                    <p class="section-content">Once ants are controlled, monitor crops weekly to prevent re-infestation and maintain balanced soil conditions.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-skull"></i> Attack Level
+                    </h3>
+                    <p class="section-content">Usually mild but can escalate if aphid populations increase, leading to more severe plant stress.</p>
+                    <div class="text-center">
+                        <span class="attack-level">Mild to Moderate</span>
+                    </div>
+                </div>
+                
+                {% elif predict == 'bees' %}
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-info-circle"></i> Description
+                    </h3>
+                    <p class="section-content">Bees are beneficial insects that play a crucial role in pollination. They are not pests but are important for crop yield and biodiversity.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-bug"></i> Causes
+                    </h3>
+                    <p class="section-content">Bees visit flowers in search of nectar and pollen. They do not damage crops directly.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-shield-alt"></i> Prevention
+                    </h3>
+                    <p class="section-content">No prevention needed as they are beneficial. Avoid harming bees unnecessarily.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-exclamation-triangle"></i> Precautions
+                    </h3>
+                    <p class="section-content">Avoid spraying pesticides during flowering periods to protect pollinators.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-first-aid"></i> Treatment
+                    </h3>
+                    <p class="section-content">No treatment required unless bees are causing safety issues (rare).</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-heart"></i> Recovery
+                    </h3>
+                    <p class="section-content">Encourage bee population by planting flowering crops and maintaining habitat diversity.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-skull"></i> Attack Level
+                    </h3>
+                    <p class="section-content">No attack level. Bees are considered allies of farmers.</p>
+                    <div class="text-center">
+                        <span class="attack-level">Beneficial</span>
+                    </div>
+                </div>
+                
+                {% elif predict == 'beetle' %}
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-info-circle"></i> Description
+                    </h3>
+                    <p class="section-content">Beetles can be crop pests, chewing on leaves, stems, and fruits. Some species like Colorado potato beetles can cause heavy yield losses.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-bug"></i> Causes
+                    </h3>
+                    <p class="section-content">Beetle infestations increase in warm weather and where host crops are abundant.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-shield-alt"></i> Prevention
+                    </h3>
+                    <p class="section-content">Rotate crops, use resistant varieties, and remove crop residues after harvest to break the beetle life cycle.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-exclamation-triangle"></i> Precautions
+                    </h3>
+                    <p class="section-content">Regularly scout for beetle larvae and adults. Install traps or light-based attractants to monitor populations.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-first-aid"></i> Treatment
+                    </h3>
+                    <p class="section-content">Use biological control agents like ladybugs or neem oil sprays. In severe cases, use recommended insecticides.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-heart"></i> Recovery
+                    </h3>
+                    <p class="section-content">Replant or rehabilitate damaged areas. Maintain good soil fertility to support plant regrowth.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-skull"></i> Attack Level
+                    </h3>
+                    <p class="section-content">Can range from mild defoliation to severe damage reducing yield by 50% or more.</p>
+                    <div class="text-center">
+                        <span class="attack-level">Moderate to Severe</span>
+                    </div>
+                </div>
+                
+                {% elif predict == 'catterpillar' %}
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-info-circle"></i> Description
+                    </h3>
+                    <p class="section-content">Caterpillars are larvae of moths or butterflies. They chew leaves, sometimes completely defoliating plants.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-bug"></i> Causes
+                    </h3>
+                    <p class="section-content">Moth and butterfly eggs hatch into larvae that feed aggressively on foliage.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-shield-alt"></i> Prevention
+                    </h3>
+                    <p class="section-content">Use pheromone traps to monitor adult moth activity. Practice crop rotation and maintain field hygiene.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-exclamation-triangle"></i> Precautions
+                    </h3>
+                    <p class="section-content">Inspect plants regularly for egg masses and young larvae.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-first-aid"></i> Treatment
+                    </h3>
+                    <p class="section-content">Handpick caterpillars, apply biocontrol agents like Bacillus thuringiensis (Bt), or use selective insecticides.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-heart"></i> Recovery
+                    </h3>
+                    <p class="section-content">Support plant regrowth with proper irrigation and fertilizers.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-skull"></i> Attack Level
+                    </h3>
+                    <p class="section-content">Moderate to severe depending on infestation size, can lead to complete crop loss.</p>
+                    <div class="text-center">
+                        <span class="attack-level">Moderate to Severe</span>
+                    </div>
+                </div>
+                
+                {% elif predict == 'earthworms' %}
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-info-circle"></i> Description
+                    </h3>
+                    <p class="section-content">Earthworms are beneficial organisms that aerate soil and improve fertility. They are not pests.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-bug"></i> Causes
+                    </h3>
+                    <p class="section-content">They thrive in moist, organic-rich soil.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-shield-alt"></i> Prevention
+                    </h3>
+                    <p class="section-content">No prevention needed — earthworms are good for soil health.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-exclamation-triangle"></i> Precautions
+                    </h3>
+                    <p class="section-content">Avoid excessive use of chemical fertilizers and pesticides that harm earthworm populations.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-first-aid"></i> Treatment
+                    </h3>
+                    <p class="section-content">No treatment required.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-heart"></i> Recovery
+                    </h3>
+                    <p class="section-content">Maintain organic matter to keep earthworm populations healthy.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-skull"></i> Attack Level
+                    </h3>
+                    <p class="section-content">No attack level — considered beneficial.</p>
+                    <div class="text-center">
+                        <span class="attack-level">Beneficial</span>
+                    </div>
+                </div>
+                
+                {% elif predict == 'earwig' %}
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-info-circle"></i> Description
+                    </h3>
+                    <p class="section-content">Earwigs are insects with pincer-like appendages. They feed on flowers, leaves, and soft fruits, causing ragged damage.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-bug"></i> Causes
+                    </h3>
+                    <p class="section-content">They hide in dark, moist places and come out at night to feed.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-shield-alt"></i> Prevention
+                    </h3>
+                    <p class="section-content">Remove debris, mulch, and weeds where earwigs hide. Keep the field dry.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-exclamation-triangle"></i> Precautions
+                    </h3>
+                    <p class="section-content">Set up traps with oil and soy sauce to monitor population.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-first-aid"></i> Treatment
+                    </h3>
+                    <p class="section-content">Use diatomaceous earth, sticky traps, or insecticidal soap.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-heart"></i> Recovery
+                    </h3>
+                    <p class="section-content">Replant damaged seedlings if necessary and maintain dry field edges.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-skull"></i> Attack Level
+                    </h3>
+                    <p class="section-content">Usually mild but can be severe in wet seasons.</p>
+                    <div class="text-center">
+                        <span class="attack-level">Mild to Moderate</span>
+                    </div>
+                </div>
+                
+                {% elif predict == 'grasshopper' %}
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-info-circle"></i> Description
+                    </h3>
+                    <p class="section-content">Grasshoppers chew leaves, stems, and sometimes fruits, causing significant defoliation.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-bug"></i> Causes
+                    </h3>
+                    <p class="section-content">Outbreaks occur in hot, dry weather with high grasshopper egg survival rates.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-shield-alt"></i> Prevention
+                    </h3>
+                    <p class="section-content">Tillage destroys eggs. Maintain trap crops and encourage natural predators like birds.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-exclamation-triangle"></i> Precautions
+                    </h3>
+                    <p class="section-content">Monitor nymphs early in the season to prevent population build-up.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-first-aid"></i> Treatment
+                    </h3>
+                    <p class="section-content">Use biological controls (Nosema locustae) or approved insecticides.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-heart"></i> Recovery
+                    </h3>
+                    <p class="section-content">Provide extra nutrients to help crops recover from defoliation stress.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-skull"></i> Attack Level
+                    </h3>
+                    <p class="section-content">Moderate to very high in outbreak years, may destroy entire fields.</p>
+                    <div class="text-center">
+                        <span class="attack-level">Moderate to Severe</span>
+                    </div>
+                </div>
+                
+                {% elif predict == 'moth' %}
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-info-circle"></i> Description
+                    </h3>
+                    <p class="section-content">Moths are generally harmless as adults, but their larvae (caterpillars) are major pests.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-bug"></i> Causes
+                    </h3>
+                    <p class="section-content">Moths lay eggs on plants that hatch into leaf-eating larvae.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-shield-alt"></i> Prevention
+                    </h3>
+                    <p class="section-content">Use pheromone traps and light traps to catch moths before they lay eggs.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-exclamation-triangle"></i> Precautions
+                    </h3>
+                    <p class="section-content">Regular monitoring during night when moths are most active.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-first-aid"></i> Treatment
+                    </h3>
+                    <p class="section-content">Destroy egg masses and apply biocontrol agents.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-heart"></i> Recovery
+                    </h3>
+                    <p class="section-content">Allow plants to regrow and support them with good nutrition.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-skull"></i> Attack Level
+                    </h3>
+                    <p class="section-content">Mild to severe depending on larval population.</p>
+                    <div class="text-center">
+                        <span class="attack-level">Mild to Severe</span>
+                    </div>
+                </div>
+                
+                {% elif predict == 'slug' %}
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-info-circle"></i> Description
+                    </h3>
+                    <p class="section-content">Slugs are soft-bodied mollusks that feed on leaves, stems, and fruits, leaving slime trails.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-bug"></i> Causes
+                    </h3>
+                    <p class="section-content">They thrive in damp, cool conditions and hide under mulch or debris.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-shield-alt"></i> Prevention
+                    </h3>
+                    <p class="section-content">Keep fields dry, remove mulch, and encourage predators like ducks.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-exclamation-triangle"></i> Precautions
+                    </h3>
+                    <p class="section-content">Place beer traps or boards to attract and remove slugs.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-first-aid"></i> Treatment
+                    </h3>
+                    <p class="section-content">Use iron phosphate pellets or handpick slugs during evening.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-heart"></i> Recovery
+                    </h3>
+                    <p class="section-content">Replace severely damaged seedlings and maintain dryness.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-skull"></i> Attack Level
+                    </h3>
+                    <p class="section-content">Moderate, but can wipe out seedlings if uncontrolled.</p>
+                    <div class="text-center">
+                        <span class="attack-level">Moderate</span>
+                    </div>
+                </div>
+                
+                {% elif predict == 'snail' %}
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-info-circle"></i> Description
+                    </h3>
+                    <p class="section-content">Snails are similar to slugs but have a shell. They feed on tender plant parts, leaving irregular holes.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-bug"></i> Causes
+                    </h3>
+                    <p class="section-content">High moisture and shaded areas attract snails.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-shield-alt"></i> Prevention
+                    </h3>
+                    <p class="section-content">Maintain clean fields and avoid overwatering.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-exclamation-triangle"></i> Precautions
+                    </h3>
+                    <p class="section-content">Use copper barriers or rough surfaces around plants.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-first-aid"></i> Treatment
+                    </h3>
+                    <p class="section-content">Handpick snails or use iron phosphate-based snail baits.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-heart"></i> Recovery
+                    </h3>
+                    <p class="section-content">Support regrowth by applying organic fertilizer.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-skull"></i> Attack Level
+                    </h3>
+                    <p class="section-content">Mild to moderate, higher during rainy season.</p>
+                    <div class="text-center">
+                        <span class="attack-level">Mild to Moderate</span>
+                    </div>
+                </div>
+                
+                {% elif predict == 'wasp' %}
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-info-circle"></i> Description
+                    </h3>
+                    <p class="section-content">Wasps are generally beneficial predators feeding on other insects, but can damage fruits by piercing them.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-bug"></i> Causes
+                    </h3>
+                    <p class="section-content">Attracted to ripening fruits and sugary substances.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-shield-alt"></i> Prevention
+                    </h3>
+                    <p class="section-content">Harvest fruits on time and cover fruits with nets.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-exclamation-triangle"></i> Precautions
+                    </h3>
+                    <p class="section-content">Avoid leaving damaged fruits in the field as they attract wasps.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-first-aid"></i> Treatment
+                    </h3>
+                    <p class="section-content">Remove nests near fields if population is high.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-heart"></i> Recovery
+                    </h3>
+                    <p class="section-content">Minimize losses by protecting fruit-bearing crops with physical barriers.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-skull"></i> Attack Level
+                    </h3>
+                    <p class="section-content">Usually mild, but can cause economic loss in orchards.</p>
+                    <div class="text-center">
+                        <span class="attack-level">Mild</span>
+                    </div>
+                </div>
+                
+                {% elif predict == 'weevil' %}
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-info-circle"></i> Description
+                    </h3>
+                    <p class="section-content">Weevils are small beetles that bore into grains, seeds, and stems, damaging stored products and live crops.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-bug"></i> Causes
+                    </h3>
+                    <p class="section-content">They lay eggs inside seeds or plant tissues where larvae develop.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-shield-alt"></i> Prevention
+                    </h3>
+                    <p class="section-content">Store grains properly, rotate crops, and remove crop residues after harvest.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-exclamation-triangle"></i> Precautions
+                    </h3>
+                    <p class="section-content">Inspect stored grains regularly and use airtight containers.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-first-aid"></i> Treatment
+                    </h3>
+                    <p class="section-content">Fumigate storage if infestation is severe and use neem-based sprays in fields.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-heart"></i> Recovery
+                    </h3>
+                    <p class="section-content">Clean storage areas and maintain low humidity to avoid reinfestation.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-skull"></i> Attack Level
+                    </h3>
+                    <p class="section-content">Moderate to severe, especially in stored grain facilities.</p>
+                    <div class="text-center">
+                        <span class="attack-level">Moderate to Severe</span>
+                    </div>
+                </div>
+                
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>
